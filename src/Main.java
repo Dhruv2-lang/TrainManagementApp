@@ -1,9 +1,10 @@
 import java.util.*;
 import java.util.regex.*;
 import java.util.stream.Collectors;
+
  class TrainManagementApp {
 
-    // 🔹 Passenger/Genuine Bogie
+    // 🔹 Bogie Class
     static class Bogie {
         String id;
         String type;
@@ -25,79 +26,51 @@ import java.util.stream.Collectors;
         }
     }
 
-    // 🔹 Goods Bogie (UC12)
-    static class GoodsBogie {
-        String id;
-        String shape;   // Cylindrical / Rectangular
-        String cargo;
-
-        public GoodsBogie(String id, String shape, String cargo) {
-            this.id = id;
-            this.shape = shape;
-            this.cargo = cargo;
-        }
-
-        @Override
-        public String toString() {
-            return id + " | " + shape + " | " + cargo;
-        }
-    }
-
     public static void main(String[] args) {
 
-        // =========================
-        // UC1 → UC11 (short setup)
-        // =========================
-        LinkedHashSet<Bogie> trainConsist = new LinkedHashSet<>();
+        // Create large dataset (for fair comparison)
+        List<Bogie> bogies = new ArrayList<>();
         Map<String, Integer> capacityMap = new HashMap<>();
 
-        addBogie(trainConsist, capacityMap, "B101", "Sleeper", 72);
-        addBogie(trainConsist, capacityMap, "B102", "AC Chair", 60);
-        addBogie(trainConsist, capacityMap, "B103", "First Class", 40);
+        for (int i = 1; i <= 100000; i++) {
+            String id = "B" + i;
+            bogies.add(new Bogie(id, "Sleeper"));
+            capacityMap.put(id, i % 100);
+        }
 
         // =========================
-        // UC12: SAFETY CHECK
+        // LOOP APPROACH
         // =========================
-        System.out.println("\n=== UC12: Safety Check ===");
+        long startLoop = System.nanoTime();
 
-        List<GoodsBogie> goods = Arrays.asList(
-                new GoodsBogie("G1", "Cylindrical", "Petrol"),
-                new GoodsBogie("G2", "Rectangular", "Coal"),
-                new GoodsBogie("G3", "Cylindrical", "Coal") // ❌ invalid
-        );
+        List<Bogie> loopResult = new ArrayList<>();
+        for (Bogie b : bogies) {
+            if (capacityMap.get(b.id) >= 50) {
+                loopResult.add(b);
+            }
+        }
 
-        // Rule: Cylindrical → only liquid cargo
-        boolean allSafe = goods.stream().allMatch(g ->
-                !(g.shape.equals("Cylindrical") && !isLiquid(g.cargo))
-        );
+        long endLoop = System.nanoTime();
 
-        // Display all bogies
-        goods.forEach(System.out::println);
+        // =========================
+        // STREAM APPROACH
+        // =========================
+        long startStream = System.nanoTime();
 
-        // Result
-        System.out.println("\nAll goods safe? " + allSafe);
+        List<Bogie> streamResult = bogies.stream()
+                .filter(b -> capacityMap.get(b.id) >= 50)
+                .collect(Collectors.toList());
+
+        long endStream = System.nanoTime();
+
+        // =========================
+        // RESULTS
+        // =========================
+        System.out.println("Loop Time (ns): " + (endLoop - startLoop));
+        System.out.println("Stream Time (ns): " + (endStream - startStream));
     }
 
-    // 🔹 Add bogie
-    public static void addBogie(Set<Bogie> set, Map<String, Integer> map,
-                                String id, String type, int capacity) {
-
-        Bogie b = new Bogie(id, type);
-
-        if (set.contains(b)) return;
-
-        set.add(b);
-        map.put(id, capacity);
-    }
-
-    // 🔹 Helper: check liquid cargo
-    public static boolean isLiquid(String cargo) {
-        return cargo.equalsIgnoreCase("Petrol") ||
-                cargo.equalsIgnoreCase("Oil") ||
-                cargo.equalsIgnoreCase("Diesel");
-    }
-
-    // 🔹 Regex validation (UC11)
+    // 🔹 Regex (UC11)
     public static boolean validateTrainId(String id) {
         return Pattern.matches("TRN-\\d{4}", id);
     }
