@@ -1,72 +1,51 @@
-import java.util.*;
-
- class TrainManagementApp {
-
-    // 🔹 Custom Exception
-    static class UnsafeCargoException extends Exception {
-        public UnsafeCargoException(String message) {
-            super(message);
-        }
-    }
-
-    // 🔹 Goods Bogie
-    static class GoodsBogie {
-        String id;
-        String shape; // Cylindrical / Rectangular
-        String cargo;
-
-        public GoodsBogie(String id, String shape, String cargo) {
-            this.id = id;
-            this.shape = shape;
-            this.cargo = cargo;
-        }
-
-        @Override
-        public String toString() {
-            return id + " | " + shape + " | " + cargo;
-        }
-    }
+ class UseCase16TrainConsistMgmt {
 
     public static void main(String[] args) {
 
-        System.out.println("=== UC15: Safe Cargo Assignment ===");
+        System.out.println("=====================================");
+        System.out.println(" UC16: Sort Passenger Bogies (Bubble Sort) ");
+        System.out.println("=====================================\n");
 
-        List<GoodsBogie> goodsList = Arrays.asList(
-                new GoodsBogie("G1", "Rectangular", "Petrol"), // ❌ unsafe
-                new GoodsBogie("G2", "Cylindrical", "Petrol"), // ✅ safe
-                new GoodsBogie("G3", "Rectangular", "Coal")    // ✅ safe
-        );
+        // Passenger bogie capacities
+        int[] capacities = {72, 60, 40, 90, 30};
 
-        for (GoodsBogie g : goodsList) {
-            try {
-                assignCargo(g);
-                System.out.println("✅ Assigned: " + g);
-            } catch (UnsafeCargoException e) {
-                System.out.println("❌ Error: " + e.getMessage());
-            } finally {
-                System.out.println("✔ Checked bogie: " + g.id);
+        // Display before sorting
+        System.out.println("Before Sorting:");
+        printArray(capacities);
+
+        // Apply Bubble Sort
+        bubbleSort(capacities);
+
+        // Display after sorting
+        System.out.println("\nAfter Sorting (Descending):");
+        printArray(capacities);
+    }
+
+    // 🔹 Bubble Sort Algorithm
+    public static void bubbleSort(int[] arr) {
+
+        int n = arr.length;
+
+        for (int i = 0; i < n - 1; i++) {
+
+            for (int j = 0; j < n - i - 1; j++) {
+
+                // Swap if next element is greater
+                if (arr[j] < arr[j + 1]) {
+
+                    int temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                }
             }
         }
     }
 
-    // 🔹 Safety Rule
-    public static void assignCargo(GoodsBogie g) throws UnsafeCargoException {
-
-        // Rule:
-        // Rectangular → NOT for liquids
-        if (g.shape.equalsIgnoreCase("Rectangular") &&
-                isLiquid(g.cargo)) {
-
-            throw new UnsafeCargoException(
-                    "Unsafe: " + g.cargo + " cannot go in " + g.shape + " bogie"
-            );
+    // 🔹 Helper method to print array
+    public static void printArray(int[] arr) {
+        for (int val : arr) {
+            System.out.print(val + " ");
         }
-    }
-
-    // 🔹 Helper
-    public static boolean isLiquid(String cargo) {
-        return cargo.equalsIgnoreCase("Petrol") ||
-                cargo.equalsIgnoreCase("Oil") ||
-                cargo.equalsIgnoreCase("Diesel");
+        System.out.println();
     }
 }
