@@ -1,84 +1,72 @@
 import java.util.*;
-import java.util.regex.*;
-import java.util.stream.Collectors;
 
  class TrainManagementApp {
 
-    // 🔹 Custom Exception (UC14)
-    static class InvalidCapacityException extends Exception {
-        public InvalidCapacityException(String message) {
+    // 🔹 Custom Exception
+    static class UnsafeCargoException extends Exception {
+        public UnsafeCargoException(String message) {
             super(message);
         }
     }
 
-    // 🔹 Bogie Class
-    static class Bogie {
+    // 🔹 Goods Bogie
+    static class GoodsBogie {
         String id;
-        String type;
+        String shape; // Cylindrical / Rectangular
+        String cargo;
 
-        public Bogie(String id, String type) {
+        public GoodsBogie(String id, String shape, String cargo) {
             this.id = id;
-            this.type = type;
+            this.shape = shape;
+            this.cargo = cargo;
         }
 
         @Override
-        public boolean equals(Object obj) {
-            if (!(obj instanceof Bogie)) return false;
-            return id.equals(((Bogie) obj).id);
-        }
-
-        @Override
-        public int hashCode() {
-            return id.hashCode();
-        }
-    }
-
-    // 🔹 Passenger Bogie with validation
-    static class PassengerBogie extends Bogie {
-        int capacity;
-
-        public PassengerBogie(String id, String type, int capacity)
-                throws InvalidCapacityException {
-
-            super(id, type);
-
-            if (capacity <= 0) {
-                throw new InvalidCapacityException(
-                        "Invalid capacity for bogie " + id + ": " + capacity);
-            }
-
-            this.capacity = capacity;
+        public String toString() {
+            return id + " | " + shape + " | " + cargo;
         }
     }
 
     public static void main(String[] args) {
 
-        List<PassengerBogie> bogies = new ArrayList<>();
+        System.out.println("=== UC15: Safe Cargo Assignment ===");
 
-        try {
-            bogies.add(new PassengerBogie("B101", "Sleeper", 72));
-            bogies.add(new PassengerBogie("B102", "AC Chair", 60));
+        List<GoodsBogie> goodsList = Arrays.asList(
+                new GoodsBogie("G1", "Rectangular", "Petrol"), // ❌ unsafe
+                new GoodsBogie("G2", "Cylindrical", "Petrol"), // ✅ safe
+                new GoodsBogie("G3", "Rectangular", "Coal")    // ✅ safe
+        );
 
-            // ❌ Invalid
-            bogies.add(new PassengerBogie("B103", "First Class", -10));
-
-        } catch (InvalidCapacityException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
-
-        // Display valid bogies
-        System.out.println("\nValid Bogies:");
-        for (PassengerBogie b : bogies) {
-            System.out.println(b.id + " | " + b.type + " | Capacity: " + b.capacity);
+        for (GoodsBogie g : goodsList) {
+            try {
+                assignCargo(g);
+                System.out.println("✅ Assigned: " + g);
+            } catch (UnsafeCargoException e) {
+                System.out.println("❌ Error: " + e.getMessage());
+            } finally {
+                System.out.println("✔ Checked bogie: " + g.id);
+            }
         }
     }
 
-    // 🔹 Regex (UC11)
-    public static boolean validateTrainId(String id) {
-        return Pattern.matches("TRN-\\d{4}", id);
+    // 🔹 Safety Rule
+    public static void assignCargo(GoodsBogie g) throws UnsafeCargoException {
+
+        // Rule:
+        // Rectangular → NOT for liquids
+        if (g.shape.equalsIgnoreCase("Rectangular") &&
+                isLiquid(g.cargo)) {
+
+            throw new UnsafeCargoException(
+                    "Unsafe: " + g.cargo + " cannot go in " + g.shape + " bogie"
+            );
+        }
     }
 
-    public static boolean validateCargoCode(String code) {
-        return Pattern.matches("CG-\\d{4}", code);
+    // 🔹 Helper
+    public static boolean isLiquid(String cargo) {
+        return cargo.equalsIgnoreCase("Petrol") ||
+                cargo.equalsIgnoreCase("Oil") ||
+                cargo.equalsIgnoreCase("Diesel");
     }
 }
