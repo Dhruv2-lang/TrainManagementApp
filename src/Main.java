@@ -40,6 +40,8 @@ import java.util.stream.Collectors;
         // UC6
         Map<String, Integer> capacityMap = new HashMap<>();
 
+        System.out.println("=== Train Initialized ===");
+
         // Add bogies
         addBogie(trainConsist, capacityMap, "B101", "Sleeper", 72);
         addBogie(trainConsist, capacityMap, "B102", "AC Chair", 60);
@@ -52,7 +54,6 @@ import java.util.stream.Collectors;
         System.out.println("\n=== Sorted by Capacity ===");
 
         List<Bogie> sortedList = new ArrayList<>(trainConsist);
-
         sortedList.sort((b1, b2) ->
                 capacityMap.get(b2.id) - capacityMap.get(b1.id)
         );
@@ -75,19 +76,15 @@ import java.util.stream.Collectors;
         );
 
         // =========================
-        // UC9: GROUP BY TYPE
+        // UC10: REDUCE (TOTAL SEATS)
         // =========================
-        System.out.println("\n=== Grouped Bogies by Type ===");
+        System.out.println("\n=== Total Seat Capacity ===");
 
-        Map<String, List<Bogie>> grouped = trainConsist.stream()
-                .collect(Collectors.groupingBy(b -> b.type));
+        int totalSeats = trainConsist.stream()
+                .map(b -> capacityMap.get(b.id))
+                .reduce(0, Integer::sum);
 
-        for (String type : grouped.keySet()) {
-            System.out.println("\n" + type + ":");
-            for (Bogie b : grouped.get(type)) {
-                System.out.println("  " + b + ", Capacity: " + capacityMap.get(b.id));
-            }
-        }
+        System.out.println("Total Seats in Train: " + totalSeats);
     }
 
     // 🔹 Add bogie
@@ -103,5 +100,7 @@ import java.util.stream.Collectors;
 
         set.add(bogie);
         map.put(id, capacity);
+
+        System.out.println("Added: " + bogie + ", Capacity: " + capacity);
     }
 }
