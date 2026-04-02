@@ -18,6 +18,20 @@ import java.util.*;
         public String toString() {
             return "Bogie ID: " + id + ", Type: " + type + ", Capacity: " + capacity;
         }
+
+        // Important for Set uniqueness
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) return true;
+            if (!(obj instanceof Bogie)) return false;
+            Bogie b = (Bogie) obj;
+            return id.equals(b.id);
+        }
+
+        @Override
+        public int hashCode() {
+            return id.hashCode();
+        }
     }
 
     public static void main(String[] args) {
@@ -25,31 +39,31 @@ import java.util.*;
         // =========================
         // UC1: Initialize Train
         // =========================
-        LinkedList<Bogie> trainConsist = new LinkedList<>();
-        Set<String> bogieIds = new HashSet<>();
+        LinkedHashSet<Bogie> trainConsist = new LinkedHashSet<>();
 
         System.out.println("=== UC1: Train Initialized ===");
         displayTrain(trainConsist);
 
         // =========================
-        // UC2 + UC3 + UC4: Add Bogies
+        // UC2 + UC3 + UC4 + UC5
         // =========================
         System.out.println("\n=== Adding Bogies (Ordered + Unique) ===");
 
-        addBogie(trainConsist, bogieIds, new Bogie("B101", "Sleeper", 72));
-        addBogie(trainConsist, bogieIds, new Bogie("B102", "AC Chair", 60));
-        addBogie(trainConsist, bogieIds, new Bogie("B103", "First Class", 40));
+        addBogie(trainConsist, new Bogie("B101", "Sleeper", 72));
+        addBogie(trainConsist, new Bogie("B102", "AC Chair", 60));
+        addBogie(trainConsist, new Bogie("B103", "First Class", 40));
 
-        // Duplicate
-        addBogie(trainConsist, bogieIds, new Bogie("B101", "Sleeper", 72));
+        // Duplicate (ignored automatically)
+        addBogie(trainConsist, new Bogie("B101", "Sleeper", 72));
 
         displayTrain(trainConsist);
 
         // =========================
-        // Remove bogie
+        // Remove last bogie (LIFO concept)
         // =========================
-        System.out.println("\nRemoving Bogie B102...");
-        removeBogie(trainConsist, bogieIds, "B102");
+        System.out.println("\nRemoving last added bogie...");
+
+        removeLastBogie(trainConsist);
 
         displayTrain(trainConsist);
 
@@ -57,38 +71,46 @@ import java.util.*;
         // Check existence
         // =========================
         System.out.println("\nChecking if B101 exists...");
-        System.out.println("B101 exists? " + bogieIds.contains("B101"));
+        boolean exists = trainConsist.stream()
+                .anyMatch(b -> b.id.equals("B101"));
+
+        System.out.println("B101 exists? " + exists);
 
         // =========================
-        // Show ordered IDs (UC4)
+        // Show final ordered IDs
         // =========================
-        System.out.println("\nOrdered Bogie IDs:");
+        System.out.println("\nFinal Ordered Bogie IDs:");
         for (Bogie b : trainConsist) {
             System.out.print(b.id + " ");
         }
     }
 
-    // 🔹 Add bogie (unique + ordered)
-    public static void addBogie(LinkedList<Bogie> list, Set<String> ids, Bogie bogie) {
-        if (ids.contains(bogie.id)) {
+    // 🔹 Add bogie
+    public static void addBogie(Set<Bogie> set, Bogie bogie) {
+        if (set.add(bogie)) {
+            System.out.println("Added: " + bogie);
+        } else {
             System.out.println("Duplicate ignored: " + bogie.id);
-            return;
         }
-
-        list.add(bogie);   // maintains order
-        ids.add(bogie.id); // ensures uniqueness
-
-        System.out.println("Added: " + bogie);
     }
 
-    // 🔹 Remove bogie
-    public static void removeBogie(LinkedList<Bogie> list, Set<String> ids, String id) {
-        list.removeIf(b -> b.id.equals(id));
-        ids.remove(id);
+    // 🔹 Remove last bogie (simulate stack behavior)
+    public static void removeLastBogie(LinkedHashSet<Bogie> set) {
+        if (set.isEmpty()) return;
+
+        Bogie last = null;
+        for (Bogie b : set) {
+            last = b;
+        }
+
+        if (last != null) {
+            set.remove(last);
+            System.out.println("Removed: " + last);
+        }
     }
 
     // 🔹 Display train
-    public static void displayTrain(List<Bogie> trainConsist) {
+    public static void displayTrain(Set<Bogie> trainConsist) {
         if (trainConsist.isEmpty()) {
             System.out.println("Train is empty.");
             return;
