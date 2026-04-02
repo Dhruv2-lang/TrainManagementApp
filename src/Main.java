@@ -4,6 +4,13 @@ import java.util.stream.Collectors;
 
  class TrainManagementApp {
 
+    // 🔹 Custom Exception (UC14)
+    static class InvalidCapacityException extends Exception {
+        public InvalidCapacityException(String message) {
+            super(message);
+        }
+    }
+
     // 🔹 Bogie Class
     static class Bogie {
         String id;
@@ -26,48 +33,44 @@ import java.util.stream.Collectors;
         }
     }
 
+    // 🔹 Passenger Bogie with validation
+    static class PassengerBogie extends Bogie {
+        int capacity;
+
+        public PassengerBogie(String id, String type, int capacity)
+                throws InvalidCapacityException {
+
+            super(id, type);
+
+            if (capacity <= 0) {
+                throw new InvalidCapacityException(
+                        "Invalid capacity for bogie " + id + ": " + capacity);
+            }
+
+            this.capacity = capacity;
+        }
+    }
+
     public static void main(String[] args) {
 
-        // Create large dataset (for fair comparison)
-        List<Bogie> bogies = new ArrayList<>();
-        Map<String, Integer> capacityMap = new HashMap<>();
+        List<PassengerBogie> bogies = new ArrayList<>();
 
-        for (int i = 1; i <= 100000; i++) {
-            String id = "B" + i;
-            bogies.add(new Bogie(id, "Sleeper"));
-            capacityMap.put(id, i % 100);
+        try {
+            bogies.add(new PassengerBogie("B101", "Sleeper", 72));
+            bogies.add(new PassengerBogie("B102", "AC Chair", 60));
+
+            // ❌ Invalid
+            bogies.add(new PassengerBogie("B103", "First Class", -10));
+
+        } catch (InvalidCapacityException e) {
+            System.out.println("Error: " + e.getMessage());
         }
 
-        // =========================
-        // LOOP APPROACH
-        // =========================
-        long startLoop = System.nanoTime();
-
-        List<Bogie> loopResult = new ArrayList<>();
-        for (Bogie b : bogies) {
-            if (capacityMap.get(b.id) >= 50) {
-                loopResult.add(b);
-            }
+        // Display valid bogies
+        System.out.println("\nValid Bogies:");
+        for (PassengerBogie b : bogies) {
+            System.out.println(b.id + " | " + b.type + " | Capacity: " + b.capacity);
         }
-
-        long endLoop = System.nanoTime();
-
-        // =========================
-        // STREAM APPROACH
-        // =========================
-        long startStream = System.nanoTime();
-
-        List<Bogie> streamResult = bogies.stream()
-                .filter(b -> capacityMap.get(b.id) >= 50)
-                .collect(Collectors.toList());
-
-        long endStream = System.nanoTime();
-
-        // =========================
-        // RESULTS
-        // =========================
-        System.out.println("Loop Time (ns): " + (endLoop - startLoop));
-        System.out.println("Stream Time (ns): " + (endStream - startStream));
     }
 
     // 🔹 Regex (UC11)
