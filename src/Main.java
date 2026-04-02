@@ -40,8 +40,6 @@ import java.util.stream.Collectors;
         // UC6
         Map<String, Integer> capacityMap = new HashMap<>();
 
-        System.out.println("=== Train Initialized ===");
-
         // Add bogies
         addBogie(trainConsist, capacityMap, "B101", "Sleeper", 72);
         addBogie(trainConsist, capacityMap, "B102", "AC Chair", 60);
@@ -49,7 +47,7 @@ import java.util.stream.Collectors;
         addBogie(trainConsist, capacityMap, "B104", "Sleeper", 30);
 
         // =========================
-        // UC7: SORT BY CAPACITY
+        // UC7: SORT
         // =========================
         System.out.println("\n=== Sorted by Capacity ===");
 
@@ -59,12 +57,12 @@ import java.util.stream.Collectors;
                 capacityMap.get(b2.id) - capacityMap.get(b1.id)
         );
 
-        for (Bogie b : sortedList) {
-            System.out.println(b + ", Capacity: " + capacityMap.get(b.id));
-        }
+        sortedList.forEach(b ->
+                System.out.println(b + ", Capacity: " + capacityMap.get(b.id))
+        );
 
         // =========================
-        // UC8: FILTER USING STREAMS
+        // UC8: FILTER
         // =========================
         System.out.println("\n=== Filter: Capacity >= 50 ===");
 
@@ -72,8 +70,23 @@ import java.util.stream.Collectors;
                 .filter(b -> capacityMap.get(b.id) >= 50)
                 .collect(Collectors.toList());
 
-        for (Bogie b : filtered) {
-            System.out.println(b + ", Capacity: " + capacityMap.get(b.id));
+        filtered.forEach(b ->
+                System.out.println(b + ", Capacity: " + capacityMap.get(b.id))
+        );
+
+        // =========================
+        // UC9: GROUP BY TYPE
+        // =========================
+        System.out.println("\n=== Grouped Bogies by Type ===");
+
+        Map<String, List<Bogie>> grouped = trainConsist.stream()
+                .collect(Collectors.groupingBy(b -> b.type));
+
+        for (String type : grouped.keySet()) {
+            System.out.println("\n" + type + ":");
+            for (Bogie b : grouped.get(type)) {
+                System.out.println("  " + b + ", Capacity: " + capacityMap.get(b.id));
+            }
         }
     }
 
@@ -90,7 +103,5 @@ import java.util.stream.Collectors;
 
         set.add(bogie);
         map.put(id, capacity);
-
-        System.out.println("Added: " + bogie + ", Capacity: " + capacity);
     }
 }
