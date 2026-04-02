@@ -17,7 +17,6 @@ import java.util.*;
             return "Bogie ID: " + id + ", Type: " + type;
         }
 
-        // For uniqueness in LinkedHashSet
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
@@ -34,49 +33,55 @@ import java.util.*;
 
     public static void main(String[] args) {
 
-        // =========================
         // UC1 → UC5
-        // =========================
         LinkedHashSet<Bogie> trainConsist = new LinkedHashSet<>();
 
-        // =========================
-        // UC6: Capacity Mapping
-        // =========================
+        // UC6
         Map<String, Integer> capacityMap = new HashMap<>();
 
         System.out.println("=== Train Initialized ===");
         displayTrain(trainConsist);
 
-        // =========================
-        // Add Bogies (UC2 → UC5)
-        // =========================
+        // Add bogies
         addBogie(trainConsist, capacityMap, "B101", "Sleeper", 72);
         addBogie(trainConsist, capacityMap, "B102", "AC Chair", 60);
         addBogie(trainConsist, capacityMap, "B103", "First Class", 40);
 
-        // Duplicate (ignored)
+        // Duplicate
         addBogie(trainConsist, capacityMap, "B101", "Sleeper", 72);
 
         displayTrain(trainConsist);
 
-        // =========================
-        // Remove last bogie (UC5)
-        // =========================
+        // Remove last (UC5)
         System.out.println("\nRemoving last bogie...");
         removeLastBogie(trainConsist, capacityMap);
 
         displayTrain(trainConsist);
 
-        // =========================
-        // Show capacity (UC6)
-        // =========================
-        System.out.println("\n=== Bogie Capacity Map ===");
+        // UC6: Show map
+        System.out.println("\n=== Capacity Map ===");
         for (String id : capacityMap.keySet()) {
-            System.out.println("Bogie " + id + " → Capacity: " + capacityMap.get(id));
+            System.out.println(id + " → " + capacityMap.get(id));
+        }
+
+        // =========================
+        // UC7: SORT BY CAPACITY
+        // =========================
+        System.out.println("\n=== Sorted Bogies by Capacity ===");
+
+        List<Bogie> sortedList = new ArrayList<>(trainConsist);
+
+        // Custom Comparator
+        sortedList.sort((b1, b2) ->
+                capacityMap.get(b2.id) - capacityMap.get(b1.id) // DESC order
+        );
+
+        for (Bogie b : sortedList) {
+            System.out.println(b + ", Capacity: " + capacityMap.get(b.id));
         }
     }
 
-    // 🔹 Add bogie with capacity mapping
+    // 🔹 Add bogie
     public static void addBogie(Set<Bogie> set, Map<String, Integer> map,
                                 String id, String type, int capacity) {
 
