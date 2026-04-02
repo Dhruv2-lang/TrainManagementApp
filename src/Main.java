@@ -1,4 +1,5 @@
 import java.util.*;
+import java.util.stream.Collectors;
 
  class TrainManagementApp {
 
@@ -40,43 +41,38 @@ import java.util.*;
         Map<String, Integer> capacityMap = new HashMap<>();
 
         System.out.println("=== Train Initialized ===");
-        displayTrain(trainConsist);
 
         // Add bogies
         addBogie(trainConsist, capacityMap, "B101", "Sleeper", 72);
         addBogie(trainConsist, capacityMap, "B102", "AC Chair", 60);
         addBogie(trainConsist, capacityMap, "B103", "First Class", 40);
-
-        // Duplicate
-        addBogie(trainConsist, capacityMap, "B101", "Sleeper", 72);
-
-        displayTrain(trainConsist);
-
-        // Remove last (UC5)
-        System.out.println("\nRemoving last bogie...");
-        removeLastBogie(trainConsist, capacityMap);
-
-        displayTrain(trainConsist);
-
-        // UC6: Show map
-        System.out.println("\n=== Capacity Map ===");
-        for (String id : capacityMap.keySet()) {
-            System.out.println(id + " → " + capacityMap.get(id));
-        }
+        addBogie(trainConsist, capacityMap, "B104", "Sleeper", 30);
 
         // =========================
         // UC7: SORT BY CAPACITY
         // =========================
-        System.out.println("\n=== Sorted Bogies by Capacity ===");
+        System.out.println("\n=== Sorted by Capacity ===");
 
         List<Bogie> sortedList = new ArrayList<>(trainConsist);
 
-        // Custom Comparator
         sortedList.sort((b1, b2) ->
-                capacityMap.get(b2.id) - capacityMap.get(b1.id) // DESC order
+                capacityMap.get(b2.id) - capacityMap.get(b1.id)
         );
 
         for (Bogie b : sortedList) {
+            System.out.println(b + ", Capacity: " + capacityMap.get(b.id));
+        }
+
+        // =========================
+        // UC8: FILTER USING STREAMS
+        // =========================
+        System.out.println("\n=== Filter: Capacity >= 50 ===");
+
+        List<Bogie> filtered = trainConsist.stream()
+                .filter(b -> capacityMap.get(b.id) >= 50)
+                .collect(Collectors.toList());
+
+        for (Bogie b : filtered) {
             System.out.println(b + ", Capacity: " + capacityMap.get(b.id));
         }
     }
@@ -96,38 +92,5 @@ import java.util.*;
         map.put(id, capacity);
 
         System.out.println("Added: " + bogie + ", Capacity: " + capacity);
-    }
-
-    // 🔹 Remove last bogie
-    public static void removeLastBogie(LinkedHashSet<Bogie> set,
-                                       Map<String, Integer> map) {
-
-        if (set.isEmpty()) return;
-
-        Bogie last = null;
-        for (Bogie b : set) {
-            last = b;
-        }
-
-        if (last != null) {
-            set.remove(last);
-            map.remove(last.id);
-            System.out.println("Removed: " + last);
-        }
-    }
-
-    // 🔹 Display train
-    public static void displayTrain(Set<Bogie> trainConsist) {
-        if (trainConsist.isEmpty()) {
-            System.out.println("Train is empty.");
-            return;
-        }
-
-        System.out.println("Total bogies: " + trainConsist.size());
-
-        int i = 1;
-        for (Bogie b : trainConsist) {
-            System.out.println(i++ + ". " + b);
-        }
     }
 }
