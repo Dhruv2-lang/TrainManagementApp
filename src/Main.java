@@ -25,22 +25,22 @@ import java.util.*;
         // =========================
         // UC1: Initialize Train
         // =========================
-        List<Bogie> trainConsist = new ArrayList<>();
-        Set<String> bogieIds = new HashSet<>(); // UC3
+        LinkedList<Bogie> trainConsist = new LinkedList<>();
+        Set<String> bogieIds = new HashSet<>();
 
         System.out.println("=== UC1: Train Initialized ===");
         displayTrain(trainConsist);
 
         // =========================
-        // UC2 + UC3: Add Bogies with UNIQUE IDs
+        // UC2 + UC3 + UC4: Add Bogies
         // =========================
-        System.out.println("\n=== UC2 + UC3: Adding Bogies ===");
+        System.out.println("\n=== Adding Bogies (Ordered + Unique) ===");
 
         addBogie(trainConsist, bogieIds, new Bogie("B101", "Sleeper", 72));
         addBogie(trainConsist, bogieIds, new Bogie("B102", "AC Chair", 60));
         addBogie(trainConsist, bogieIds, new Bogie("B103", "First Class", 40));
 
-        // Duplicate (will be ignored)
+        // Duplicate
         addBogie(trainConsist, bogieIds, new Bogie("B101", "Sleeper", 72));
 
         displayTrain(trainConsist);
@@ -57,30 +57,32 @@ import java.util.*;
         // Check existence
         // =========================
         System.out.println("\nChecking if B101 exists...");
-        boolean exists = bogieIds.contains("B101");
-        System.out.println("B101 exists? " + exists);
+        System.out.println("B101 exists? " + bogieIds.contains("B101"));
 
         // =========================
-        // Display unique IDs (UC3)
+        // Show ordered IDs (UC4)
         // =========================
-        System.out.println("\nUnique Bogie IDs:");
-        System.out.println(bogieIds);
+        System.out.println("\nOrdered Bogie IDs:");
+        for (Bogie b : trainConsist) {
+            System.out.print(b.id + " ");
+        }
     }
 
-    // 🔹 Add bogie with uniqueness check
-    public static void addBogie(List<Bogie> list, Set<String> ids, Bogie bogie) {
+    // 🔹 Add bogie (unique + ordered)
+    public static void addBogie(LinkedList<Bogie> list, Set<String> ids, Bogie bogie) {
         if (ids.contains(bogie.id)) {
-            System.out.println("Duplicate Bogie ID ignored: " + bogie.id);
+            System.out.println("Duplicate ignored: " + bogie.id);
             return;
         }
 
-        list.add(bogie);
-        ids.add(bogie.id);
+        list.add(bogie);   // maintains order
+        ids.add(bogie.id); // ensures uniqueness
+
         System.out.println("Added: " + bogie);
     }
 
     // 🔹 Remove bogie
-    public static void removeBogie(List<Bogie> list, Set<String> ids, String id) {
+    public static void removeBogie(LinkedList<Bogie> list, Set<String> ids, String id) {
         list.removeIf(b -> b.id.equals(id));
         ids.remove(id);
     }
@@ -94,8 +96,9 @@ import java.util.*;
 
         System.out.println("Total bogies: " + trainConsist.size());
 
-        for (int i = 0; i < trainConsist.size(); i++) {
-            System.out.println((i + 1) + ". " + trainConsist.get(i));
+        int i = 1;
+        for (Bogie b : trainConsist) {
+            System.out.println(i++ + ". " + b);
         }
     }
 }
