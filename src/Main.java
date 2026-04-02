@@ -1,7 +1,6 @@
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
-class TrainManagementApp {
+ class TrainManagementApp {
 
     // 🔹 Bogie Class
     static class Bogie {
@@ -27,36 +26,66 @@ class TrainManagementApp {
         // UC1: Initialize Train
         // =========================
         List<Bogie> trainConsist = new ArrayList<>();
+        Set<String> bogieIds = new HashSet<>(); // UC3
 
         System.out.println("=== UC1: Train Initialized ===");
         displayTrain(trainConsist);
 
         // =========================
-        // UC2: Add Bogies
+        // UC2 + UC3: Add Bogies with UNIQUE IDs
         // =========================
-        System.out.println("\n=== UC2: Adding Bogies ===");
+        System.out.println("\n=== UC2 + UC3: Adding Bogies ===");
 
-        trainConsist.add(new Bogie("B1", "Sleeper", 72));
-        trainConsist.add(new Bogie("B2", "AC Chair", 60));
-        trainConsist.add(new Bogie("B3", "First Class", 40));
+        addBogie(trainConsist, bogieIds, new Bogie("B101", "Sleeper", 72));
+        addBogie(trainConsist, bogieIds, new Bogie("B102", "AC Chair", 60));
+        addBogie(trainConsist, bogieIds, new Bogie("B103", "First Class", 40));
 
-        displayTrain(trainConsist);
-
-        // Remove a bogie
-        System.out.println("\nRemoving Bogie B2...");
-        trainConsist.removeIf(b -> b.id.equals("B2"));
+        // Duplicate (will be ignored)
+        addBogie(trainConsist, bogieIds, new Bogie("B101", "Sleeper", 72));
 
         displayTrain(trainConsist);
 
-        // Check if bogie exists
-        System.out.println("\nChecking if B1 exists...");
-        boolean exists = trainConsist.stream()
-                .anyMatch(b -> b.id.equals("B1"));
+        // =========================
+        // Remove bogie
+        // =========================
+        System.out.println("\nRemoving Bogie B102...");
+        removeBogie(trainConsist, bogieIds, "B102");
 
-        System.out.println("B1 exists? " + exists);
+        displayTrain(trainConsist);
+
+        // =========================
+        // Check existence
+        // =========================
+        System.out.println("\nChecking if B101 exists...");
+        boolean exists = bogieIds.contains("B101");
+        System.out.println("B101 exists? " + exists);
+
+        // =========================
+        // Display unique IDs (UC3)
+        // =========================
+        System.out.println("\nUnique Bogie IDs:");
+        System.out.println(bogieIds);
     }
 
-    // 🔹 Display Method
+    // 🔹 Add bogie with uniqueness check
+    public static void addBogie(List<Bogie> list, Set<String> ids, Bogie bogie) {
+        if (ids.contains(bogie.id)) {
+            System.out.println("Duplicate Bogie ID ignored: " + bogie.id);
+            return;
+        }
+
+        list.add(bogie);
+        ids.add(bogie.id);
+        System.out.println("Added: " + bogie);
+    }
+
+    // 🔹 Remove bogie
+    public static void removeBogie(List<Bogie> list, Set<String> ids, String id) {
+        list.removeIf(b -> b.id.equals(id));
+        ids.remove(id);
+    }
+
+    // 🔹 Display train
     public static void displayTrain(List<Bogie> trainConsist) {
         if (trainConsist.isEmpty()) {
             System.out.println("Train is empty.");
