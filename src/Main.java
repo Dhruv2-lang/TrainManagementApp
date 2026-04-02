@@ -6,20 +6,18 @@ import java.util.*;
     static class Bogie {
         String id;
         String type;
-        int capacity;
 
-        public Bogie(String id, String type, int capacity) {
+        public Bogie(String id, String type) {
             this.id = id;
             this.type = type;
-            this.capacity = capacity;
         }
 
         @Override
         public String toString() {
-            return "Bogie ID: " + id + ", Type: " + type + ", Capacity: " + capacity;
+            return "Bogie ID: " + id + ", Type: " + type;
         }
 
-        // Important for Set uniqueness
+        // For uniqueness in LinkedHashSet
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
@@ -37,65 +35,68 @@ import java.util.*;
     public static void main(String[] args) {
 
         // =========================
-        // UC1: Initialize Train
+        // UC1 → UC5
         // =========================
         LinkedHashSet<Bogie> trainConsist = new LinkedHashSet<>();
 
-        System.out.println("=== UC1: Train Initialized ===");
+        // =========================
+        // UC6: Capacity Mapping
+        // =========================
+        Map<String, Integer> capacityMap = new HashMap<>();
+
+        System.out.println("=== Train Initialized ===");
         displayTrain(trainConsist);
 
         // =========================
-        // UC2 + UC3 + UC4 + UC5
+        // Add Bogies (UC2 → UC5)
         // =========================
-        System.out.println("\n=== Adding Bogies (Ordered + Unique) ===");
+        addBogie(trainConsist, capacityMap, "B101", "Sleeper", 72);
+        addBogie(trainConsist, capacityMap, "B102", "AC Chair", 60);
+        addBogie(trainConsist, capacityMap, "B103", "First Class", 40);
 
-        addBogie(trainConsist, new Bogie("B101", "Sleeper", 72));
-        addBogie(trainConsist, new Bogie("B102", "AC Chair", 60));
-        addBogie(trainConsist, new Bogie("B103", "First Class", 40));
-
-        // Duplicate (ignored automatically)
-        addBogie(trainConsist, new Bogie("B101", "Sleeper", 72));
-
-        displayTrain(trainConsist);
-
-        // =========================
-        // Remove last bogie (LIFO concept)
-        // =========================
-        System.out.println("\nRemoving last added bogie...");
-
-        removeLastBogie(trainConsist);
+        // Duplicate (ignored)
+        addBogie(trainConsist, capacityMap, "B101", "Sleeper", 72);
 
         displayTrain(trainConsist);
 
         // =========================
-        // Check existence
+        // Remove last bogie (UC5)
         // =========================
-        System.out.println("\nChecking if B101 exists...");
-        boolean exists = trainConsist.stream()
-                .anyMatch(b -> b.id.equals("B101"));
+        System.out.println("\nRemoving last bogie...");
+        removeLastBogie(trainConsist, capacityMap);
 
-        System.out.println("B101 exists? " + exists);
+        displayTrain(trainConsist);
 
         // =========================
-        // Show final ordered IDs
+        // Show capacity (UC6)
         // =========================
-        System.out.println("\nFinal Ordered Bogie IDs:");
-        for (Bogie b : trainConsist) {
-            System.out.print(b.id + " ");
+        System.out.println("\n=== Bogie Capacity Map ===");
+        for (String id : capacityMap.keySet()) {
+            System.out.println("Bogie " + id + " → Capacity: " + capacityMap.get(id));
         }
     }
 
-    // 🔹 Add bogie
-    public static void addBogie(Set<Bogie> set, Bogie bogie) {
-        if (set.add(bogie)) {
-            System.out.println("Added: " + bogie);
-        } else {
-            System.out.println("Duplicate ignored: " + bogie.id);
+    // 🔹 Add bogie with capacity mapping
+    public static void addBogie(Set<Bogie> set, Map<String, Integer> map,
+                                String id, String type, int capacity) {
+
+        Bogie bogie = new Bogie(id, type);
+
+        if (set.contains(bogie)) {
+            System.out.println("Duplicate ignored: " + id);
+            return;
         }
+
+        set.add(bogie);
+        map.put(id, capacity);
+
+        System.out.println("Added: " + bogie + ", Capacity: " + capacity);
     }
 
-    // 🔹 Remove last bogie (simulate stack behavior)
-    public static void removeLastBogie(LinkedHashSet<Bogie> set) {
+    // 🔹 Remove last bogie
+    public static void removeLastBogie(LinkedHashSet<Bogie> set,
+                                       Map<String, Integer> map) {
+
         if (set.isEmpty()) return;
 
         Bogie last = null;
@@ -105,6 +106,7 @@ import java.util.*;
 
         if (last != null) {
             set.remove(last);
+            map.remove(last.id);
             System.out.println("Removed: " + last);
         }
     }
