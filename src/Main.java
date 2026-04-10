@@ -1,44 +1,52 @@
-
 import java.util.Arrays;
-import java.util.Scanner;
+class UseCaseEmptySearchCheck {
 
-class UseCaseBinarySearch {
+    // 🔹 Custom Exception
+    static class EmptyTrainException extends Exception {
+        public EmptyTrainException(String message) {
+            super(message);
+        }
+    }
 
     public static void main(String[] args) {
 
         System.out.println("=====================================");
-        System.out.println(" Binary Search: Find Bogie ID ");
+        System.out.println(" Search Bogie with Empty Check ");
         System.out.println("=====================================\n");
 
-        // Sorted Bogie IDs
-        String[] bogieIds = {
-                "B101", "B102", "B103", "B104", "B105"
-        };
+        // 🔴 Empty train
+        String[] bogieIds = {};
 
-        // Ensure sorted (important)
-        Arrays.sort(bogieIds);
+        try {
+            // Validate before search
+            validateTrainNotEmpty(bogieIds);
 
-        System.out.print("Available Bogie IDs: ");
-        printArray(bogieIds);
+            // If not empty → proceed
+            Arrays.sort(bogieIds);
 
-        // User input
-        Scanner sc = new Scanner(System.in);
-        System.out.print("\nEnter Bogie ID to search: ");
-        String target = sc.nextLine();
+            int index = binarySearch(bogieIds, "B101");
 
-        // Binary Search
-        int result = binarySearch(bogieIds, target);
+            if (index != -1) {
+                System.out.println("Bogie found at index: " + index);
+            } else {
+                System.out.println("Bogie not found");
+            }
 
-        if (result != -1) {
-            System.out.println("✅ Bogie Found at index: " + result);
-        } else {
-            System.out.println("❌ Bogie NOT found");
+        } catch (EmptyTrainException e) {
+            System.out.println("❌ Error: " + e.getMessage());
         }
-
-        sc.close();
     }
 
-    // 🔹 Binary Search Method
+    // 🔹 Validation Method (UC Goal)
+    public static void validateTrainNotEmpty(String[] arr)
+            throws EmptyTrainException {
+
+        if (arr.length == 0) {
+            throw new EmptyTrainException("Train is empty. Cannot perform search.");
+        }
+    }
+
+    // 🔹 Binary Search
     public static int binarySearch(String[] arr, String target) {
 
         int left = 0;
@@ -48,25 +56,13 @@ class UseCaseBinarySearch {
 
             int mid = (left + right) / 2;
 
-            int compare = arr[mid].compareTo(target);
+            int cmp = arr[mid].compareTo(target);
 
-            if (compare == 0) {
-                return mid; // found
-            } else if (compare < 0) {
-                left = mid + 1; // search right
-            } else {
-                right = mid - 1; // search left
-            }
+            if (cmp == 0) return mid;
+            else if (cmp < 0) left = mid + 1;
+            else right = mid - 1;
         }
 
-        return -1; // not found
-    }
-
-    // 🔹 Helper method
-    public static void printArray(String[] arr) {
-        for (String s : arr) {
-            System.out.print(s + " ");
-        }
-        System.out.println();
+        return -1;
     }
 }
