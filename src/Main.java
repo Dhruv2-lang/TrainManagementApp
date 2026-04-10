@@ -1,112 +1,71 @@
-import java.util.Arrays;
 
-public class Main {
+import java.util.Arrays;
+import java.util.Scanner;
+
+class UseCaseBinarySearch {
 
     public static void main(String[] args) {
 
-        // =========================
-        // UC16: Bubble Sort
-        // =========================
-        System.out.println("=== UC16: Bubble Sort ===");
+        System.out.println("=====================================");
+        System.out.println(" Binary Search: Find Bogie ID ");
+        System.out.println("=====================================\n");
 
-        int[] capacities = {72, 60, 40, 90, 30};
-
-        System.out.print("Before: ");
-        printIntArray(capacities);
-
-        bubbleSort(capacities);
-
-        System.out.print("After:  ");
-        printIntArray(capacities);
-
-        // =========================
-        // UC17: Arrays.sort()
-        // =========================
-        System.out.println("\n=== UC17: Arrays.sort() ===");
-
-        String[] bogieTypes = {
-                "Sleeper",
-                "AC Chair",
-                "First Class",
-                "General",
-                "Second Sitting"
-        };
-
-        System.out.print("Before: ");
-        printStringArray(bogieTypes);
-
-        Arrays.sort(bogieTypes);
-
-        System.out.print("After:  ");
-        printStringArray(bogieTypes);
-
-        // =========================
-        // UC18: Linear Search
-        // =========================
-        System.out.println("\n=== UC18: Linear Search ===");
-
+        // Sorted Bogie IDs
         String[] bogieIds = {
                 "B101", "B102", "B103", "B104", "B105"
         };
 
-        String target = "B103"; // change this to test
+        // Ensure sorted (important)
+        Arrays.sort(bogieIds);
 
-        int index = linearSearch(bogieIds, target);
+        System.out.print("Available Bogie IDs: ");
+        printArray(bogieIds);
 
-        if (index != -1) {
-            System.out.println("Bogie found at position: " + index);
+        // User input
+        Scanner sc = new Scanner(System.in);
+        System.out.print("\nEnter Bogie ID to search: ");
+        String target = sc.nextLine();
+
+        // Binary Search
+        int result = binarySearch(bogieIds, target);
+
+        if (result != -1) {
+            System.out.println("✅ Bogie Found at index: " + result);
         } else {
-            System.out.println("Bogie not found");
+            System.out.println("❌ Bogie NOT found");
         }
+
+        sc.close();
     }
 
-    // =========================
-    // UC16: Bubble Sort
-    // =========================
-    public static void bubbleSort(int[] arr) {
+    // 🔹 Binary Search Method
+    public static int binarySearch(String[] arr, String target) {
 
-        for (int i = 0; i < arr.length - 1; i++) {
+        int left = 0;
+        int right = arr.length - 1;
 
-            for (int j = 0; j < arr.length - i - 1; j++) {
+        while (left <= right) {
 
-                if (arr[j] < arr[j + 1]) {
+            int mid = (left + right) / 2;
 
-                    int temp = arr[j];
-                    arr[j] = arr[j + 1];
-                    arr[j + 1] = temp;
-                }
-            }
-        }
-    }
+            int compare = arr[mid].compareTo(target);
 
-    // =========================
-    // UC18: Linear Search
-    // =========================
-    public static int linearSearch(String[] arr, String target) {
-
-        for (int i = 0; i < arr.length; i++) {
-
-            if (arr[i].equals(target)) {
-                return i;
+            if (compare == 0) {
+                return mid; // found
+            } else if (compare < 0) {
+                left = mid + 1; // search right
+            } else {
+                right = mid - 1; // search left
             }
         }
 
-        return -1;
+        return -1; // not found
     }
 
-    // =========================
-    // Helpers
-    // =========================
-    public static void printIntArray(int[] arr) {
-        for (int x : arr) {
-            System.out.print(x + " ");
-        }
-        System.out.println();
-    }
-
-    public static void printStringArray(String[] arr) {
+    // 🔹 Helper method
+    public static void printArray(String[] arr) {
         for (String s : arr) {
-            System.out.print(s + " | ");
+            System.out.print(s + " ");
         }
         System.out.println();
     }
